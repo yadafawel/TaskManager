@@ -1,0 +1,132 @@
+<main class="page">
+  <header class="topbar">
+    <div class="title-wrap">
+      <p class="eyebrow">Task Manager</p>
+      <h1>Board collaboratif type Trello</h1>
+      <p class="subtitle">Spring Boot + Angular + MySQL avec mise a jour temps reel.</p>
+    </div>
+
+    <div class="project-chooser">
+      <label for="project-select">Projet</label>
+      <select
+        id="project-select"
+        [ngModel]="selectedProjectId"
+        (ngModelChange)="selectProject($event)"
+        [disabled]="projects.length === 0"
+      >
+        <option *ngFor="let project of projects" [ngValue]="project.id">{{ project.name }}</option>
+      </select>
+    </div>
+  </header>
+
+  <section class="panel panel-create-project">
+    <h2>Nouveau projet</h2>
+    <div class="row">
+      <input
+        type="text"
+        placeholder="Nom du projet"
+        [(ngModel)]="newProjectName"
+        (keydown.enter)="createProject()"
+      />
+      <input
+        type="text"
+        placeholder="Description"
+        [(ngModel)]="newProjectDescription"
+        (keydown.enter)="createProject()"
+      />
+      <button type="button" (click)="createProject()" [disabled]="loading">Creer</button>
+    </div>
+  </section>
+
+  <section *ngIf="board as currentBoard" class="panel board-head">
+    <div>
+      <h2>{{ currentBoard.projectName }}</h2>
+      <p>{{ currentBoard.projectDescription }}</p>
+    </div>
+
+    <div class="column-create">
+      <input
+        type="text"
+        placeholder="Nouvelle colonne"
+        [(ngModel)]="newColumnTitle"
+        (keydown.enter)="addColumn()"
+      />
+      <button type="button" (click)="addColumn()">Ajouter colonne</button>
+    </div>
+  </section>
+
+  <section *ngIf="board as currentBoard" class="panel members">
+    <h2>Collaboration</h2>
+    <div class="member-row">
+      <select [(ngModel)]="memberCandidateId">
+        <option [ngValue]="null">Ajouter un membre...</option>
+        <option *ngFor="let user of availableMemberCandidates()" [ngValue]="user.id">
+          {{ user.name }} ({{ user.email }})
+        </option>
+      </select>
+      <button type="button" (click)="addMember()" [disabled]="memberCandidateId == null">Ajouter</button>
+    </div>
+
+    <ul class="member-list">
+      <li *ngFor="let member of currentBoard.members">
+        <span>{{ member.name }} - {{ member.role }}</span>
+        <button
+          type="button"
+          (click)="removeMember(member.userId)"
+          [disabled]="member.role === 'OWNER'"
+        >
+          Retirer
+        </button>
+      </li>
+    </ul>
+  </section>
+
+  <section *ngIf="loading" class="panel status">Chargement du board...</section>
+  <section *ngIf="errorMessage" class="panel status error">{{ errorMessage }}</section>
+
+  <section *ngIf="board as currentBoard" class="board-zone">
+    <div
+      cdkDropList
+      cdkDropListOrientation="horizontal"
+      [cdkDropListData]="currentBoard.columns"
+      class="columns"
+      (cdkDropListDropped)="dropColumn($event)"
+    >
+      <article class="column" *ngFor="let column of currentBoard.columns" cdkDrag>
+        <header class="column-head">
+          <h3>{{ column.title }}</h3>
+          <div class="column-actions">
+            <button type="button" (click)="renameColumn(column)">Renommer</button>
+            <button type="button" (click)="deleteColumn(column)">Supprimer</button>
+          </div>
+        </header>
+
+        <div
+          cdkDropList
+          [id]="'task-list-' + column.id"
+          [cdkDropListConnectedTo]="taskDropListIds()"
+          [cdkDropListData]="column.tasks"
+          class="task-list"
+          (cdkDropListDropped)="dropTask($event, column)"
+        >
+          <div class="task" *ngFor="let task of column.tasks" cdkDrag [cdkDragData]="task">
+            <h4>{{ task.title }}</h4>
+            <p>{{ task.description }}</p>
+            <div class="task-meta">
+              <span *ngIf="task.assigneeName">Assigne a {{ task.assigneeName }}</span>
+              <span *ngIf="task.dueDate">Echeance {{ task.dueDate }}</span>
+            </div>
+            <div class="task-actions">
+              <button type="button" (click)="editTask(task)">Modifier</button>
+              <button type="button" (click)="deleteTask(task)">Supprimer</button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="column-foot">
+          <button type="button" (click)="createTask(column)">Ajouter une tache</button>
+        </footer>
+      </article>
+    </div>
+  </section>
+</main>

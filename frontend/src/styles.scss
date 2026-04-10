@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+:root {
+  --ink-900: #1c1a13;
+  --ink-700: #4b4636;
+  --ink-600: #6b6554;
+  --surface: rgba(255, 248, 236, 0.85);
+  --line: #e7d9b5;
+  --accent-600: #b3e0d9;
+  --accent-500: #139483;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: 'Archivo', sans-serif;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(137, 154, 174, 0.4), transparent 35%),
+    radial-gradient(circle at 88% 25%, rgba(119, 149, 145, 0.28), transparent 28%),
+    linear-gradient(120deg, #fff9ec 0%, #f8efe3 45%, #f6f2e6 100%);
+}
+
+code,
+pre,
+.mono {
+  font-family: 'IBM Plex Mono', monospace;
+}
